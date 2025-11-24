@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Експертна система керування температурою в душі - Лабораторна робота №7</title>
+    <link rel="stylesheet" href="lab7-style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌡️ Експертна система керування температурою в душі</h1>
+            <p>Лабораторна робота №7</p>
+            <a href="index.html" style="color: white; margin-top: 10px; display: inline-block; text-decoration: underline;">Повернутися до Лабораторної роботи №5</a>
+        </header>
+
+        <div class="main-content">
+            <div class="control-section">
+                <h2>Налаштування системи</h2>
+                
+                <div class="settings-group">
+                    <h3>Поточна температура води</h3>
+                    <label>
+                        Температура води (°C):
+                        <input type="number" id="current-temp-input" value="20" min="0" max="100" step="0.5">
+                    </label>
+                    <p class="help-text">Введіть початкову температуру води в системі</p>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Діапазон температури "тепла вода"</h3>
+                    <div class="range-inputs">
+                        <label>
+                            Мінімальна температура (°C):
+                            <input type="number" id="min-temp" value="35" min="20" max="50">
+                        </label>
+                        <label>
+                            Максимальна температура (°C):
+                            <input type="number" id="max-temp" value="45" min="20" max="50">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Стан вентилів</h3>
+                    <div class="valve-controls">
+                        <div class="valve-control">
+                            <label>
+                                Вентиль гарячої води (1-10):
+                                <input type="range" id="hot-valve-level" min="0" max="10" value="0">
+                                <span id="hot-valve-value">0</span>
+                            </label>
+                        </div>
+                        <div class="valve-control">
+                            <label>
+                                Вентиль холодної води (1-10):
+                                <input type="range" id="cold-valve-level" min="0" max="10" value="0">
+                                <span id="cold-valve-value">0</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Крок відкриття вентилів</h3>
+                    <label>
+                        Крок зміни температури на одиницю відкриття (°C):
+                        <input type="number" id="step-size" value="2" min="0.5" max="5" step="0.5">
+                    </label>
+                    <p class="help-text">Визначає, на скільки градусів змінюється температура при зміні рівня відкриття вентиля на 1</p>
+                </div>
+
+                <div class="simulation-controls">
+                    <h3>Моделяція</h3>
+                    <div class="simulation-buttons">
+                        <button onclick="startAutomatic()" class="btn-step" id="btn-automatic">Автоматична моделяція</button>
+                        <button onclick="startManual()" class="btn-instant" id="btn-manual">Ручна моделяція</button>
+                        <button onclick="nextStep()" class="btn-next" id="btn-next" disabled>Наступний крок</button>
+                        <button onclick="resetSimulation()" class="btn-reset">Скинути</button>
+                    </div>
+                    <div id="simulation-status" class="simulation-status"></div>
+                </div>
+
+                <div class="current-state">
+                    <h3>Поточний стан</h3>
+                    <div class="state-info">
+                        <div class="state-item">
+                            <span class="label">Температура води:</span>
+                            <span id="current-temp" class="value">20°C</span>
+                        </div>
+                        <div class="state-item">
+                            <span class="label">Статус:</span>
+                            <span id="temp-status" class="value">Холодна</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visualization-section">
+                <h2>Візуалізація системи</h2>
+                
+                <div class="bathroom-system">
+                    <div class="faucets-row">
+                        <div class="faucet hot-faucet-viz" id="hot-faucet-viz">
+                            <div class="faucet-body">
+                                <div class="faucet-spout"></div>
+                                <div class="faucet-handle" id="hot-handle-viz">
+                                    <div class="handle-knob"></div>
+                                </div>
+                            </div>
+                            <div class="faucet-label">Гаряча</div>
+                            <div class="valve-level-indicator" id="hot-level-indicator">0/10</div>
+                        </div>
+                        
+                        <div class="faucet cold-faucet-viz" id="cold-faucet-viz">
+                            <div class="faucet-body">
+                                <div class="faucet-spout"></div>
+                                <div class="faucet-handle" id="cold-handle-viz">
+                                    <div class="handle-knob"></div>
+                                </div>
+                            </div>
+                            <div class="faucet-label">Холодна</div>
+                            <div class="valve-level-indicator" id="cold-level-indicator">0/10</div>
+                        </div>
+                    </div>
+
+                    <div class="water-streams">
+                        <div class="water-stream hot-stream-viz" id="hot-stream-viz"></div>
+                        <div class="water-stream cold-stream-viz" id="cold-stream-viz"></div>
+                    </div>
+
+                    <div class="bathtub" id="bathtub">
+                        <div class="bathtub-water" id="bathtub-water">
+                            <div class="water-surface">
+                                <div class="temperature-display" id="temp-display">20°C</div>
+                                <div class="temp-status-badge" id="temp-status-badge">Холодна</div>
+                            </div>
+                        </div>
+                        <div class="bathtub-rim"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="explanation-section">
+            <div class="explanation-header" onclick="toggleExplanation()">
+                <h2>Пояснення моделяції</h2>
+                <span class="toggle-icon" id="explanation-toggle">▼</span>
+            </div>
+            <div class="explanation-content" id="explanation-content">
+                <div class="explanation-item">
+                    <h3>Як працюють правила продукційної системи</h3>
+                    <p>Експертна система використовує правила для автоматичного керування вентилями. Кожне правило має дві умови:</p>
+                    <ul>
+                        <li><strong>Блок А (Умова)</strong> - визначає, коли правило може бути застосоване</li>
+                        <li><strong>Блок Р (Правило використання)</strong> - додаткова умова, яка повинна виконуватися</li>
+                    </ul>
+                    <p>Якщо обидві умови виконуються, система виконує дію правила.</p>
+                </div>
+                <div class="explanation-item">
+                    <h3>Приклад роботи правил</h3>
+                    <div id="rule-examples">
+                        <p><strong>Правило 1:</strong> Якщо вода гаряча (f5) і вентиль гарячої води відкритий (f1), але вода ще не тепла (¬f7), то відкривається вентиль холодної води для зниження температури.</p>
+                        <p><strong>Правило 2:</strong> Якщо вода холодна (f6) і вентиль холодної води відкритий (f2), але вода ще не тепла (¬f7), то відкривається вентиль гарячої води для підвищення температури.</p>
+                    </div>
+                </div>
+                <div class="explanation-item">
+                    <h3>Зміни, що відбуваються під час моделяції</h3>
+                    <div id="simulation-changes">
+                        <p>Під час виконання моделяції система автоматично аналізує поточний стан та застосовує необхідні дії для досягнення комфортної температури води.</p>
+                    </div>
+                </div>
+                <div class="explanation-item">
+                    <h3>Детальний опис змін</h3>
+                    <div id="detailed-changes">
+                        <p>Тут буде відображатися детальний опис всіх змін, що відбулися під час моделяції.</p>
+                    </div>
+                </div>
+                <div class="explanation-item">
+                    <h3>Автоматична моделяція</h3>
+                    <p>Система автоматично виконує всі кроки моделяції, застосовуючи правила до досягнення цільового стану (тепла вода). Кожен крок показується з затримкою для кращого сприйняття.</p>
+                </div>
+                <div class="explanation-item">
+                    <h3>Ручна моделяція</h3>
+                    <p>Користувач контролює процес моделяції, натискаючи кнопку "Наступний крок" для виконання одного кроку за раз. Це дозволяє детально спостерігати за змінами стану системи.</p>
+                </div>
+                <div class="explanation-item">
+                    <h3>Розрахунок температури</h3>
+                    <p>Температура розраховується за формулою:<br>
+                    <strong>Температура = Поточна_температура + (Гарячий_вентиль × Крок) - (Холодний_вентиль × Крок)</strong><br>
+                    Гаряча вода додає температуру, холодна - віднімає.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="rules-facts-section">
+            <div class="section-header" onclick="toggleRulesFacts()">
+                <h2>Продукційні правила та факти системи</h2>
+                <span class="toggle-icon" id="rules-facts-toggle">▼</span>
+            </div>
+            <div class="rules-facts-content" id="rules-facts-content">
+                <div class="facts-panel">
+                    <h3>Факти системи</h3>
+                    <p class="help-text" style="margin-bottom: 15px;">Змініть факти та натисніть "Застосувати факти" для оновлення системи</p>
+                    <button onclick="applyFactsToSystem()" class="btn-apply-facts">Застосувати факти до системи</button>
+                    <div class="facts-list" id="facts-list" style="margin-top: 15px;">
+                        <div class="fact-item-editable">
+                            <label>
+                                <strong>f1</strong> - вентиль гарячої води відкритий:
+                                <input type="checkbox" id="fact-f1" data-fact="f1">
+                            </label>
+                        </div>
+                        <div class="fact-item-editable">
+                            <label>
+                                <strong>f2</strong> - вентиль холодної води відкритий:
+                                <input type="checkbox" id="fact-f2" data-fact="f2">
+                            </label>
+                        </div>
+                        <div class="fact-item-editable">
+                            <label>
+                                <strong>f3</strong> - вентиль гарячої води повністю відкритий:
+                                <input type="checkbox" id="fact-f3" data-fact="f3">
+                            </label>
+                        </div>
+                        <div class="fact-item-editable">
+                            <label>
+                                <strong>f4</strong> - вентиль холодної води повністю відкритий:
+                                <input type="checkbox" id="fact-f4" data-fact="f4">
+                            </label>
+                        </div>
+                        <div class="fact-item-editable">
+                            <label>
+                                <strong>f5</strong> - вода гаряча:
+                                <input type="checkbox" id="fact-f5" data-fact="f5">
+                            </label>
+                        </div>
+                        <div class="fact-item-editable">
+                            <label>
+                                <strong>f6</strong> - вода холодна:
+                                <input type="checkbox" id="fact-f6" data-fact="f6">
+                            </label>
+                        </div>
+                        <div class="fact-item-editable">
+                            <label>
+                                <strong>f7</strong> - вода тепла (цільовий стан):
+                                <input type="checkbox" id="fact-f7" data-fact="f7" disabled>
+                            </label>
+                        </div>
+                        <div class="fact-item-editable">
+                            <label>
+                                <strong>f8</strong> - крок відкриття вентиля:
+                                <input type="number" id="fact-f8" data-fact="f8" value="1" min="1" max="10">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rules-panel">
+                    <h3>База правил продукційної системи</h3>
+                    <p class="help-text" style="margin-bottom: 15px;">Змініть правила - вони автоматично застосовуються під час моделяції</p>
+                    <div class="rules-list" id="rules-list">
+                        <div class="rule-item-editable">
+                            <div class="rule-header">
+                                <strong>Правило 1:</strong>
+                                <button onclick="deleteRule(1)" class="btn-delete-rule">Видалити</button>
+                            </div>
+                            <div class="rule-fields">
+                                <label>Блок А (Умова): <input type="text" id="rule-1-condition" value="f1∧f5"></label>
+                                <label>Блок Р (Правило): <input type="text" id="rule-1-rule" value="¬f4∧¬f7"></label>
+                                <label>Дія: 
+                                    <select id="rule-1-action">
+                                        <option value="ВідкритиВентильХолодноїВодиНа">ВідкритиВентильХолодноїВодиНа</option>
+                                        <option value="ВідкритиВентильГарячоїВодиНа">ВідкритиВентильГарячоїВодиНа</option>
+                                        <option value="ЗакритиВентильГарячоїВоди">ЗакритиВентильГарячоїВоди</option>
+                                        <option value="ЗакритиВентильХолодноїВоди">ЗакритиВентильХолодноїВоди</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="rule-description">ЯКЩО (f1∧f5) І (¬f4∧¬f7) ТОДІ ВідкритиВентильХолодноїВодиНа(f8)</div>
+                        </div>
+                        <div class="rule-item-editable">
+                            <div class="rule-header">
+                                <strong>Правило 2:</strong>
+                                <button onclick="deleteRule(2)" class="btn-delete-rule">Видалити</button>
+                            </div>
+                            <div class="rule-fields">
+                                <label>Блок А (Умова): <input type="text" id="rule-2-condition" value="f2∧f6"></label>
+                                <label>Блок Р (Правило): <input type="text" id="rule-2-rule" value="¬f3∧¬f7"></label>
+                                <label>Дія: 
+                                    <select id="rule-2-action">
+                                        <option value="ВідкритиВентильХолодноїВодиНа">ВідкритиВентильХолодноїВодиНа</option>
+                                        <option value="ВідкритиВентильГарячоїВодиНа" selected>ВідкритиВентильГарячоїВодиНа</option>
+                                        <option value="ЗакритиВентильГарячоїВоди">ЗакритиВентильГарячоїВоди</option>
+                                        <option value="ЗакритиВентильХолодноїВоди">ЗакритиВентильХолодноїВоди</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="rule-description">ЯКЩО (f2∧f6) І (¬f3∧¬f7) ТОДІ ВідкритиВентильГарячоїВодиНа(f8)</div>
+                        </div>
+                        <div class="rule-item-editable">
+                            <div class="rule-header">
+                                <strong>Правило 3:</strong>
+                                <button onclick="deleteRule(3)" class="btn-delete-rule">Видалити</button>
+                            </div>
+                            <div class="rule-fields">
+                                <label>Блок А (Умова): <input type="text" id="rule-3-condition" value="f1∧f2∧f5"></label>
+                                <label>Блок Р (Правило): <input type="text" id="rule-3-rule" value="f3∧¬f7"></label>
+                                <label>Дія: 
+                                    <select id="rule-3-action">
+                                        <option value="ВідкритиВентильХолодноїВодиНа">ВідкритиВентильХолодноїВодиНа</option>
+                                        <option value="ВідкритиВентильГарячоїВодиНа">ВідкритиВентильГарячоїВодиНа</option>
+                                        <option value="ЗакритиВентильГарячоїВоди" selected>ЗакритиВентильГарячоїВоди</option>
+                                        <option value="ЗакритиВентильХолодноїВоди">ЗакритиВентильХолодноїВоди</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="rule-description">ЯКЩО (f1∧f2∧f5) І (f3∧¬f7) ТОДІ ЗакритиВентильГарячоїВоди()</div>
+                        </div>
+                        <div class="rule-item-editable">
+                            <div class="rule-header">
+                                <strong>Правило 4:</strong>
+                                <button onclick="deleteRule(4)" class="btn-delete-rule">Видалити</button>
+                            </div>
+                            <div class="rule-fields">
+                                <label>Блок А (Умова): <input type="text" id="rule-4-condition" value="f1∧f2∧f6"></label>
+                                <label>Блок Р (Правило): <input type="text" id="rule-4-rule" value="f4∧¬f7"></label>
+                                <label>Дія: 
+                                    <select id="rule-4-action">
+                                        <option value="ВідкритиВентильХолодноїВодиНа">ВідкритиВентильХолодноїВодиНа</option>
+                                        <option value="ВідкритиВентильГарячоїВодиНа">ВідкритиВентильГарячоїВодиНа</option>
+                                        <option value="ЗакритиВентильГарячоїВоди">ЗакритиВентильГарячоїВоди</option>
+                                        <option value="ЗакритиВентильХолодноїВоди" selected>ЗакритиВентильХолодноїВоди</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div class="rule-description">ЯКЩО (f1∧f2∧f6) І (f4∧¬f7) ТОДІ ЗакритиВентильХолодноїВоди()</div>
+                        </div>
+                    </div>
+                    <button onclick="addNewRule()" class="btn-add-rule">Додати правило</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="lab7-app.js"></script>
+</body>
+</html>
+

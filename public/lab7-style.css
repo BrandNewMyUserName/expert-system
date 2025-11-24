@@ -1,0 +1,798 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    overflow: hidden;
+}
+
+header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 30px;
+    padding: 30px;
+}
+
+.control-section {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+}
+
+.control-section h2 {
+    margin-bottom: 20px;
+    color: #667eea;
+}
+
+.settings-group {
+    margin-bottom: 25px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.settings-group h3 {
+    margin-bottom: 15px;
+    color: #495057;
+    font-size: 1.1em;
+}
+
+.range-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.range-inputs label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-weight: 500;
+}
+
+.range-inputs input[type="number"] {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1em;
+}
+
+.valve-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.valve-control {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.valve-control label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+}
+
+.valve-control input[type="range"] {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: #ddd;
+    outline: none;
+}
+
+.valve-control input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #667eea;
+    cursor: pointer;
+}
+
+.valve-control input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #667eea;
+    cursor: pointer;
+    border: none;
+}
+
+.valve-control span {
+    min-width: 40px;
+    text-align: center;
+    font-weight: bold;
+    color: #667eea;
+    font-size: 1.1em;
+}
+
+.help-text {
+    font-size: 0.85em;
+    color: #6c757d;
+    margin-top: 5px;
+    font-style: italic;
+}
+
+.simulation-controls {
+    margin: 25px 0;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #28a745;
+}
+
+.simulation-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.simulation-buttons button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.btn-step {
+    background: #17a2b8;
+    color: white;
+}
+
+.btn-step:hover {
+    background: #138496;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(23, 162, 184, 0.4);
+}
+
+.btn-instant {
+    background: #ffc107;
+    color: #333;
+}
+
+.btn-instant:hover {
+    background: #e0a800;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+}
+
+.btn-reset {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-reset:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+}
+
+.current-state {
+    margin-top: 25px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #28a745;
+}
+
+.state-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.state-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+
+.state-item .label {
+    font-weight: 500;
+    color: #495057;
+}
+
+.state-item .value {
+    font-weight: bold;
+    color: #667eea;
+    font-size: 1.1em;
+}
+
+.visualization-section {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+}
+
+.visualization-section h2 {
+    margin-bottom: 20px;
+    color: #667eea;
+}
+
+.bathroom-system {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 30px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    min-height: 500px;
+}
+
+.faucets-row {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    max-width: 500px;
+    gap: 60px;
+    position: relative;
+}
+
+.hot-faucet-viz,
+.cold-faucet-viz {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.faucet-body {
+    position: relative;
+    width: 100px;
+    height: 120px;
+    background: linear-gradient(135deg, #c0c0c0 0%, #e0e0e0 100%);
+    border-radius: 10px 10px 5px 5px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    border: 2px solid #a0a0a0;
+}
+
+.hot-faucet-viz .faucet-body {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%);
+    border-color: #dc3545;
+}
+
+.cold-faucet-viz .faucet-body {
+    background: linear-gradient(135deg, #4dabf7 0%, #74c0fc 100%);
+    border-color: #007bff;
+}
+
+.faucet-spout {
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 50px;
+    background: linear-gradient(135deg, #b0b0b0 0%, #d0d0d0 100%);
+    border-radius: 0 0 20px 20px;
+    border: 2px solid #909090;
+    border-top: none;
+}
+
+.faucet-handle {
+    position: absolute;
+    top: 20px;
+    right: -30px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #808080 0%, #a0a0a0 100%);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.3s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.handle-knob {
+    width: 25px;
+    height: 25px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.faucet-label {
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 1em;
+    color: #333;
+}
+
+.valve-level-indicator {
+    margin-top: 5px;
+    font-size: 0.9em;
+    color: #667eea;
+    font-weight: bold;
+}
+
+.water-streams {
+    position: relative;
+    width: 100%;
+    height: 150px;
+    margin: 20px 0;
+}
+
+.water-stream {
+    position: absolute;
+    top: 0;
+    width: 12px;
+    height: 0;
+    border-radius: 0 0 6px 6px;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+}
+
+.hot-stream-viz {
+    left: 25%;
+    background: linear-gradient(to bottom, 
+        rgba(220, 53, 69, 0.9) 0%,
+        rgba(255, 107, 107, 0.7) 50%,
+        rgba(220, 53, 69, 0.5) 100%);
+    box-shadow: 0 0 15px rgba(220, 53, 69, 0.6);
+}
+
+.cold-stream-viz {
+    right: 25%;
+    background: linear-gradient(to bottom, 
+        rgba(0, 123, 255, 0.9) 0%,
+        rgba(77, 171, 247, 0.7) 50%,
+        rgba(0, 123, 255, 0.5) 100%);
+    box-shadow: 0 0 15px rgba(0, 123, 255, 0.6);
+}
+
+.water-stream.active {
+    height: 150px;
+    opacity: 1;
+    animation: water-flow 1s infinite;
+}
+
+@keyframes water-flow {
+    0%, 100% { 
+        transform: scaleX(1);
+    }
+    50% { 
+        transform: scaleX(1.3);
+    }
+}
+
+.bathtub {
+    width: 400px;
+    height: 300px;
+    background: linear-gradient(to bottom, 
+        rgba(200, 200, 200, 0.3) 0%,
+        rgba(180, 180, 180, 0.5) 100%);
+    border: 8px solid rgba(150, 150, 150, 0.8);
+    border-radius: 0 0 50px 50px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 
+        inset 0 0 30px rgba(0,0,0,0.1),
+        0 15px 40px rgba(0,0,0,0.2);
+}
+
+.bathtub-water {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    transition: height 0.8s ease-out, background 0.8s;
+    border-radius: 0 0 42px 42px;
+}
+
+.bathtub-water.cold {
+    background: linear-gradient(to top, 
+        #007bff 0%,
+        #4dabf7 30%,
+        #74c0fc 70%,
+        #a5d8ff 100%);
+    height: 40%;
+}
+
+.bathtub-water.hot {
+    background: linear-gradient(to top, 
+        #dc3545 0%,
+        #ff6b6b 30%,
+        #ff8787 70%,
+        #ffa8a8 100%);
+    height: 40%;
+}
+
+.bathtub-water.warm {
+    background: linear-gradient(to top, 
+        #ff6b6b 0%,
+        #ffa94d 20%,
+        #4ecdc4 50%,
+        #74c0fc 80%,
+        #a5d8ff 100%);
+    height: 70%;
+    animation: warm-glow 2s infinite;
+}
+
+@keyframes warm-glow {
+    0%, 100% { 
+        box-shadow: inset 0 0 40px rgba(255, 107, 107, 0.4);
+    }
+    50% { 
+        box-shadow: inset 0 0 60px rgba(78, 205, 196, 0.6);
+    }
+}
+
+.water-surface {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.temperature-display {
+    color: white;
+    font-weight: bold;
+    font-size: 2.5em;
+    text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+    z-index: 10;
+}
+
+.temp-status-badge {
+    background: rgba(255,255,255,0.3);
+    padding: 8px 20px;
+    border-radius: 20px;
+    color: white;
+    font-weight: bold;
+    font-size: 1.1em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    backdrop-filter: blur(5px);
+}
+
+.bathtub-rim {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    right: -8px;
+    height: 20px;
+    background: linear-gradient(to bottom, 
+        rgba(200, 200, 200, 0.9) 0%,
+        rgba(180, 180, 180, 0.7) 100%);
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.explanation-section,
+.rules-facts-section {
+    margin: 20px 30px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    overflow: hidden;
+}
+
+.explanation-header,
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 25px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.explanation-header:hover,
+.section-header:hover {
+    background: linear-gradient(135deg, #5568d3 0%, #6a3d91 100%);
+}
+
+.explanation-header h2,
+.section-header h2 {
+    margin: 0;
+    font-size: 1.5em;
+}
+
+.toggle-icon {
+    font-size: 1.2em;
+    transition: transform 0.3s;
+    user-select: none;
+}
+
+.explanation-section.collapsed .toggle-icon,
+.rules-facts-section.collapsed .toggle-icon {
+    transform: rotate(-90deg);
+}
+
+.explanation-content,
+.rules-facts-content {
+    padding: 25px;
+    max-height: 2000px;
+    opacity: 1;
+    transition: max-height 0.3s ease-out, opacity 0.3s ease-out, padding 0.3s;
+}
+
+.explanation-section.collapsed .explanation-content,
+.rules-facts-section.collapsed .rules-facts-content {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+}
+
+.explanation-item {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.explanation-item h3 {
+    color: #667eea;
+    margin-bottom: 10px;
+}
+
+.explanation-item p {
+    color: #495057;
+    line-height: 1.6;
+}
+
+.facts-panel,
+.rules-panel {
+    margin-bottom: 25px;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.facts-panel h3,
+.rules-panel h3 {
+    color: #667eea;
+    margin-bottom: 15px;
+}
+
+.facts-list,
+.rules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.fact-item,
+.rule-item {
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 5px;
+    border-left: 3px solid #667eea;
+}
+
+.fact-item-editable {
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 5px;
+    border-left: 3px solid #667eea;
+    margin-bottom: 10px;
+}
+
+.fact-item-editable label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+}
+
+.fact-item-editable input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.fact-item-editable input[type="number"] {
+    width: 60px;
+    padding: 5px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.rule-item-editable {
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 5px;
+    border-left: 4px solid #667eea;
+    margin-bottom: 15px;
+}
+
+.rule-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.btn-delete-rule {
+    padding: 5px 10px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85em;
+}
+
+.btn-delete-rule:hover {
+    background: #c82333;
+}
+
+.rule-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.rule-fields label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9em;
+}
+
+.rule-fields input[type="text"],
+.rule-fields select {
+    flex: 1;
+    padding: 5px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-left: 10px;
+}
+
+.rule-description {
+    padding: 10px;
+    background: white;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: #495057;
+    margin-top: 10px;
+}
+
+.btn-add-rule {
+    padding: 10px 20px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.btn-add-rule:hover {
+    background: #218838;
+}
+
+.btn-next {
+    background: #17a2b8;
+    color: white;
+}
+
+.btn-next:hover:not(:disabled) {
+    background: #138496;
+    transform: translateY(-2px);
+}
+
+.btn-next:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+}
+
+.btn-apply-facts {
+    padding: 10px 20px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-bottom: 15px;
+    transition: all 0.3s;
+}
+
+.btn-apply-facts:hover {
+    background: #5568d3;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.simulation-status {
+    margin-top: 15px;
+    padding: 10px;
+    background: white;
+    border-radius: 5px;
+    border-left: 4px solid #667eea;
+    min-height: 40px;
+}
+
+.change-step {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.change-step h4 {
+    color: #667eea;
+    margin-bottom: 10px;
+    font-size: 1.1em;
+}
+
+.change-step p {
+    color: #495057;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.change-step ul {
+    margin-left: 20px;
+    color: #495057;
+}
+
+.change-step li {
+    margin-bottom: 5px;
+    line-height: 1.5;
+}
+
+@media (max-width: 1200px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+}
+
