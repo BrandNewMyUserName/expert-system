@@ -1,0 +1,16 @@
+{
+  "name": "expert-system-shower",
+  "version": "1.0.0",
+  "description": "Експертна система для керування температурою в душі",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["expert-system", "shower", "temperature"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
+

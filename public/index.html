@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Експертна система керування температурою в душі</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌡️ Експертна система керування температурою в душі</h1>
+            <p>Лабораторна робота №5</p>
+        </header>
+
+        <div class="main-content">
+            <div class="control-panel">
+                <h2>Налаштування початкового стану</h2>
+                
+                <div class="fact-controls">
+                    <h3>Факти системи:</h3>
+                    
+                    <div class="fact-group">
+                        <label>
+                            <input type="checkbox" id="f1" data-fact="f1">
+                            <span>f1 - Вентиль гарячої води відкритий</span>
+                        </label>
+                    </div>
+                    
+                    <div class="fact-group">
+                        <label>
+                            <input type="checkbox" id="f2" data-fact="f2">
+                            <span>f2 - Вентиль холодної води відкритий</span>
+                        </label>
+                    </div>
+                    
+                    <div class="fact-group">
+                        <label>
+                            <input type="checkbox" id="f3" data-fact="f3">
+                            <span>f3 - Вентиль гарячої води повністю відкритий</span>
+                        </label>
+                    </div>
+                    
+                    <div class="fact-group">
+                        <label>
+                            <input type="checkbox" id="f4" data-fact="f4">
+                            <span>f4 - Вентиль холодної води повністю відкритий</span>
+                        </label>
+                    </div>
+                    
+                    <div class="fact-group">
+                        <label>
+                            <input type="checkbox" id="f5" data-fact="f5">
+                            <span>f5 - Вода гаряча</span>
+                        </label>
+                    </div>
+                    
+                    <div class="fact-group">
+                        <label>
+                            <input type="checkbox" id="f6" data-fact="f6">
+                            <span>f6 - Вода холодна</span>
+                        </label>
+                    </div>
+                    
+                    <div class="fact-group">
+                        <label>
+                            <input type="checkbox" id="f7" data-fact="f7" disabled>
+                            <span>f7 - Вода тепла (цільовий стан)</span>
+                        </label>
+                    </div>
+                    
+                    <div class="fact-group">
+                        <label>
+                            <span>f8 - Крок відкриття вентиля:</span>
+                            <input type="number" id="f8" data-fact="f8" value="1" min="1" max="10">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="preset-buttons">
+                    <h3>Готові набори:</h3>
+                    <button onclick="setPreset1()">Набір 1: f1=true, f2=true, f3=false, f4=false, f5=false, f6=true, f7=false, f8=1</button>
+                    <button onclick="setPreset2()">Набір 2: f1=true, f2=true, f3=false, f4=false, f5=true, f6=false, f7=false, f8=1</button>
+                </div>
+
+                <div class="action-buttons">
+                    <button onclick="setState()" class="btn-primary">Встановити стан</button>
+                    <button onclick="solve()" class="btn-success">Запустити вирішувач</button>
+                    <button onclick="reset()" class="btn-secondary">Скинути</button>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <h2>Візуалізація системи</h2>
+                
+                <div class="shower-system">
+                    <div class="water-source hot-water">
+                        <div class="valve" id="hot-valve">
+                            <div class="valve-handle"></div>
+                            <div class="valve-label">Гаряча вода</div>
+                            <div class="valve-status" id="hot-status">Закрито</div>
+                        </div>
+                        <div class="pipe hot-pipe" id="hot-pipe"></div>
+                    </div>
+
+                    <div class="mixing-point">
+                        <div class="water-flow" id="water-flow">
+                            <div class="temperature-indicator" id="temp-indicator">Холодна</div>
+                        </div>
+                    </div>
+
+                    <div class="water-source cold-water">
+                        <div class="valve" id="cold-valve">
+                            <div class="valve-handle"></div>
+                            <div class="valve-label">Холодна вода</div>
+                            <div class="valve-status" id="cold-status">Закрито</div>
+                        </div>
+                        <div class="pipe cold-pipe" id="cold-pipe"></div>
+                    </div>
+                </div>
+
+                <div class="facts-display">
+                    <h3>Поточний стан фактів:</h3>
+                    <div id="facts-display" class="facts-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="execution-log">
+            <h2>Лог виконання алгоритму</h2>
+            <div id="log-content"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+

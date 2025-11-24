@@ -1,0 +1,323 @@
+// Глобальний стан
+let currentFacts = {};
+
+// Встановити початковий стан
+async function setState() {
+    const facts = getFactsFromUI();
+    currentFacts = { ...facts };
+    
+    try {
+        const response = await fetch('/api/set-state', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(facts)
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            updateVisualization(data.facts);
+            updateFactsDisplay(data.facts);
+            clearLog();
+            showMessage('Стан встановлено успішно!', 'success');
+        }
+    } catch (error) {
+        console.error('Помилка:', error);
+        showMessage('Помилка при встановленні стану', 'error');
+    }
+}
+
+// Запустити вирішувач
+async function solve() {
+    const facts = getFactsFromUI();
+    
+    try {
+        const response = await fetch('/api/solve', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ initialState: facts })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            currentFacts = data.finalFacts;
+            updateVisualization(data.finalFacts);
+            updateFactsDisplay(data.finalFacts);
+            displayExecutionLog(data.log, data.goalReached);
+            
+            if (data.goalReached) {
+                showMessage('🎉 Цільовий стан досягнуто! Вода тепла!', 'success');
+            } else {
+                showMessage(`Вирішувач завершив роботу за ${data.iterations} ітерацій`, 'info');
+            }
+        }
+    } catch (error) {
+        console.error('Помилка:', error);
+        showMessage('Помилка при виконанні вирішувача', 'error');
+    }
+}
+
+// Отримати факти з UI
+function getFactsFromUI() {
+    return {
+        f1: document.getElementById('f1').checked,
+        f2: document.getElementById('f2').checked,
+        f3: document.getElementById('f3').checked,
+        f4: document.getElementById('f4').checked,
+        f5: document.getElementById('f5').checked,
+        f6: document.getElementById('f6').checked,
+        f7: document.getElementById('f7').checked,
+        f8: parseInt(document.getElementById('f8').value) || 1
+    };
+}
+
+// Встановити факти в UI
+function setFactsInUI(facts) {
+    document.getElementById('f1').checked = facts.f1 || false;
+    document.getElementById('f2').checked = facts.f2 || false;
+    document.getElementById('f3').checked = facts.f3 || false;
+    document.getElementById('f4').checked = facts.f4 || false;
+    document.getElementById('f5').checked = facts.f5 || false;
+    document.getElementById('f6').checked = facts.f6 || false;
+    document.getElementById('f7').checked = facts.f7 || false;
+    document.getElementById('f8').value = facts.f8 || 1;
+}
+
+// Оновити візуалізацію
+function updateVisualization(facts) {
+    // Оновити вентиль гарячої води
+    const hotValve = document.getElementById('hot-valve');
+    const hotPipe = document.getElementById('hot-pipe');
+    const hotStatus = document.getElementById('hot-status');
+    
+    if (facts.f3) {
+        hotValve.className = 'valve fully-open';
+        hotStatus.textContent = 'Повністю відкрито';
+        hotPipe.classList.add('active');
+    } else if (facts.f1) {
+        hotValve.className = 'valve open';
+        hotStatus.textContent = 'Відкрито';
+        hotPipe.classList.add('active');
+    } else {
+        hotValve.className = 'valve';
+        hotStatus.textContent = 'Закрито';
+        hotPipe.classList.remove('active');
+    }
+    
+    // Оновити вентиль холодної води
+    const coldValve = document.getElementById('cold-valve');
+    const coldPipe = document.getElementById('cold-pipe');
+    const coldStatus = document.getElementById('cold-status');
+    
+    if (facts.f4) {
+        coldValve.className = 'valve fully-open';
+        coldStatus.textContent = 'Повністю відкрито';
+        coldPipe.classList.add('active');
+    } else if (facts.f2) {
+        coldValve.className = 'valve open';
+        coldStatus.textContent = 'Відкрито';
+        coldPipe.classList.add('active');
+    } else {
+        coldValve.className = 'valve';
+        coldStatus.textContent = 'Закрито';
+        coldPipe.classList.remove('active');
+    }
+    
+    // Оновити індикатор температури води
+    const waterFlow = document.getElementById('water-flow');
+    const tempIndicator = document.getElementById('temp-indicator');
+    
+    if (facts.f7) {
+        waterFlow.className = 'water-flow warm';
+        tempIndicator.textContent = 'Тепла 🌡️';
+    } else if (facts.f5 && facts.f6) {
+        waterFlow.className = 'water-flow warm';
+        tempIndicator.textContent = 'Змішується...';
+    } else if (facts.f5) {
+        waterFlow.className = 'water-flow hot';
+        tempIndicator.textContent = 'Гаряча 🔥';
+    } else if (facts.f6) {
+        waterFlow.className = 'water-flow cold';
+        tempIndicator.textContent = 'Холодна ❄️';
+    } else {
+        waterFlow.className = 'water-flow';
+        tempIndicator.textContent = 'Немає води';
+    }
+}
+
+// Оновити відображення фактів
+function updateFactsDisplay(facts) {
+    const factsGrid = document.getElementById('facts-display');
+    factsGrid.innerHTML = '';
+    
+    for (let key in facts) {
+        if (key === 'f8') {
+            const item = document.createElement('div');
+            item.className = 'fact-item';
+            item.innerHTML = `<strong>${key}</strong><br>${facts[key]}`;
+            factsGrid.appendChild(item);
+        } else {
+            const item = document.createElement('div');
+            item.className = `fact-item ${facts[key] ? 'true' : 'false'}`;
+            item.innerHTML = `<strong>${key}</strong><br>${facts[key] ? '✓ Так' : '✗ Ні'}`;
+            factsGrid.appendChild(item);
+        }
+    }
+}
+
+// Відобразити лог виконання
+function displayExecutionLog(log, goalReached) {
+    const logContent = document.getElementById('log-content');
+    logContent.innerHTML = '';
+    
+    if (log.length === 0) {
+        logContent.innerHTML = '<p>Лог порожній. Жодне правило не було активовано.</p>';
+        return;
+    }
+    
+    log.forEach((entry, index) => {
+        const logEntry = document.createElement('div');
+        logEntry.className = 'log-entry';
+        
+        if (entry.changes.some(c => c.includes('ЦІЛЬОВИЙ СТАН'))) {
+            logEntry.classList.add('goal-reached');
+        }
+        
+        const ruleDescriptions = {
+            1: 'ЯКЩО (f1∧f5) І (¬f4∧¬f7) ТОДІ ВідкритиВентильХолодноїВодиНа(f8)',
+            2: 'ЯКЩО (f2∧f6) І (¬f3∧¬f7) ТОДІ ВідкритиВентильГарячоїВодиНа(f8)',
+            3: 'ЯКЩО (f1∧f2∧f5) І (f3∧¬f7) ТОДІ ЗакритиВентильГарячоїВоди()',
+            4: 'ЯКЩО (f1∧f2∧f6) І (f4∧¬f7) ТОДІ ЗакритиВентильХолодноїВоди()'
+        };
+        
+        logEntry.innerHTML = `
+            <div class="log-entry-header">
+                <h3>Крок ${entry.step + 1}: Продукція ${entry.rule} - ${entry.action}</h3>
+                <span style="color: #667eea; font-weight: bold;">Правило: ${ruleDescriptions[entry.rule] || 'Невідоме правило'}</span>
+            </div>
+            <div class="log-details">
+                <div class="log-section">
+                    <h4>Стан до виконання:</h4>
+                    <div class="facts-state">
+                        ${formatFacts(entry.before)}
+                    </div>
+                </div>
+                <div class="log-section">
+                    <h4>Стан після виконання:</h4>
+                    <div class="facts-state">
+                        ${formatFacts(entry.after)}
+                    </div>
+                </div>
+            </div>
+            <div class="log-section">
+                <h4>Зміни:</h4>
+                <ul class="log-changes">
+                    ${entry.changes.map(change => {
+                        const isGoal = change.includes('ЦІЛЬОВИЙ СТАН');
+                        return `<li class="${isGoal ? 'goal' : ''}">${change}</li>`;
+                    }).join('')}
+                </ul>
+            </div>
+        `;
+        
+        logContent.appendChild(logEntry);
+    });
+    
+    if (goalReached) {
+        const successMsg = document.createElement('div');
+        successMsg.className = 'log-entry goal-reached';
+        successMsg.innerHTML = `
+            <div style="text-align: center; padding: 20px;">
+                <h2 style="color: #28a745; font-size: 2em;">🎉 ЦІЛЬОВИЙ СТАН ДОСЯГНУТО! 🎉</h2>
+                <p style="font-size: 1.2em; margin-top: 10px;">Вода тепер тепла (f7 = true)</p>
+            </div>
+        `;
+        logContent.appendChild(successMsg);
+    }
+}
+
+// Форматувати факти для відображення
+function formatFacts(facts) {
+    return Object.entries(facts)
+        .map(([key, value]) => {
+            if (key === 'f8') {
+                return `${key} = ${value}`;
+            }
+            return `${key} = ${value ? 'true' : 'false'}`;
+        })
+        .join('<br>');
+}
+
+// Очистити лог
+function clearLog() {
+    document.getElementById('log-content').innerHTML = '';
+}
+
+// Скинути форму
+function reset() {
+    setFactsInUI({
+        f1: false, f2: false, f3: false, f4: false,
+        f5: false, f6: false, f7: false, f8: 1
+    });
+    updateVisualization({
+        f1: false, f2: false, f3: false, f4: false,
+        f5: false, f6: false, f7: false, f8: 1
+    });
+    updateFactsDisplay({
+        f1: false, f2: false, f3: false, f4: false,
+        f5: false, f6: false, f7: false, f8: 1
+    });
+    clearLog();
+}
+
+// Встановити набір 1
+function setPreset1() {
+    setFactsInUI({
+        f1: true, f2: true, f3: false, f4: false,
+        f5: false, f6: true, f7: false, f8: 1
+    });
+    updateVisualization({
+        f1: true, f2: true, f3: false, f4: false,
+        f5: false, f6: true, f7: false, f8: 1
+    });
+    updateFactsDisplay({
+        f1: true, f2: true, f3: false, f4: false,
+        f5: false, f6: true, f7: false, f8: 1
+    });
+}
+
+// Встановити набір 2
+function setPreset2() {
+    setFactsInUI({
+        f1: true, f2: true, f3: false, f4: false,
+        f5: true, f6: false, f7: false, f8: 1
+    });
+    updateVisualization({
+        f1: true, f2: true, f3: false, f4: false,
+        f5: true, f6: false, f7: false, f8: 1
+    });
+    updateFactsDisplay({
+        f1: true, f2: true, f3: false, f4: false,
+        f5: true, f6: false, f7: false, f8: 1
+    });
+}
+
+// Показати повідомлення
+function showMessage(message, type = 'info') {
+    // Простий alert для демонстрації
+    alert(message);
+}
+
+// Ініціалізація при завантаженні сторінки
+document.addEventListener('DOMContentLoaded', () => {
+    const initialFacts = {
+        f1: false, f2: false, f3: false, f4: false,
+        f5: false, f6: false, f7: false, f8: 1
+    };
+    updateVisualization(initialFacts);
+    updateFactsDisplay(initialFacts);
+});
+
