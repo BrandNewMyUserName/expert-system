@@ -35,7 +35,7 @@ header h1 {
 
 .main-content {
     display: grid;
-    grid-template-columns: 1fr 1.5fr;
+    grid-template-columns: 1.5fr 1fr;
     gap: 30px;
     padding: 30px;
 }
@@ -474,8 +474,195 @@ header h1 {
     line-height: 1.8;
 }
 
+.rules-panel {
+    grid-column: 1 / -1;
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    margin-top: 20px;
+}
+
+.rules-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.rules-panel h2 {
+    margin: 0;
+    color: #667eea;
+}
+
+.btn-toggle-rules {
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2em;
+    transition: all 0.3s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.btn-toggle-rules:hover {
+    background: #5568d3;
+    transform: scale(1.1);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.btn-toggle-rules:active {
+    transform: scale(0.95);
+}
+
+#toggle-rules-icon {
+    transition: transform 0.3s;
+    user-select: none;
+}
+
+.rules-panel.collapsed #toggle-rules-icon {
+    transform: rotate(-90deg);
+}
+
+.rules-panel-content {
+    overflow: hidden;
+    transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+    max-height: 5000px;
+    opacity: 1;
+}
+
+.rules-panel.collapsed .rules-panel-content {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.rules-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.rules-controls button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.rules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.rule-item {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 5px solid #667eea;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.rule-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.rule-item-header h3 {
+    color: #667eea;
+    margin: 0;
+}
+
+.rule-item-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.rule-item-controls button {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8em;
+}
+
+.btn-delete {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-delete:hover {
+    background: #c82333;
+}
+
+.rule-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.rule-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.rule-field label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #495057;
+    font-size: 0.9em;
+}
+
+.rule-field input,
+.rule-field select {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.rule-field input.invalid {
+    border-color: #dc3545;
+    background: #fff5f5;
+}
+
+.rule-field .error-message {
+    color: #dc3545;
+    font-size: 0.8em;
+    margin-top: 3px;
+}
+
+.rule-description {
+    margin-top: 10px;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: #6c757d;
+}
+
 @media (max-width: 1200px) {
     .main-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .rule-fields {
         grid-template-columns: 1fr;
     }
 }

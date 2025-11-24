@@ -311,6 +311,259 @@ function showMessage(message, type = 'info') {
     alert(message);
 }
 
+// Глобальна змінна для правил
+let currentRules = [];
+
+// Доступні дії
+const availableActions = [
+    'ВідкритиВентильХолодноїВодиНа',
+    'ВідкритиВентильГарячоїВодиНа',
+    'ЗакритиВентильГарячоїВоди',
+    'ЗакритиВентильХолодноїВоди'
+];
+
+// Завантажити правила з сервера
+async function loadRules() {
+    try {
+        const response = await fetch('/api/rules');
+        const data = await response.json();
+        if (data.success) {
+            currentRules = data.rules;
+            displayRules();
+            showMessage('Правила завантажено успішно!', 'success');
+        }
+    } catch (error) {
+        console.error('Помилка:', error);
+        showMessage('Помилка при завантаженні правил', 'error');
+    }
+}
+
+// Відобразити правила
+function displayRules() {
+    const rulesList = document.getElementById('rules-list');
+    rulesList.innerHTML = '';
+
+    if (currentRules.length === 0) {
+        rulesList.innerHTML = '<p>Немає правил. Додайте нове правило.</p>';
+        return;
+    }
+
+    currentRules.forEach((rule, index) => {
+        const ruleItem = document.createElement('div');
+        ruleItem.className = 'rule-item';
+        ruleItem.innerHTML = `
+            <div class="rule-item-header">
+                <h3>Правило ${rule.no}</h3>
+                <div class="rule-item-controls">
+                    <button onclick="deleteRule(${index})" class="btn-delete">Видалити</button>
+                </div>
+            </div>
+            <div class="rule-fields">
+                <div class="rule-field">
+                    <label>Блок А (Умова):</label>
+                    <input type="text" 
+                           id="rule-condition-${index}" 
+                           value="${rule.condition || ''}" 
+                           placeholder="наприклад: f1∧f5"
+                           onblur="validateRuleField(${index}, 'condition')">
+                    <div class="error-message" id="error-condition-${index}"></div>
+                </div>
+                <div class="rule-field">
+                    <label>Блок Р (Правило використання):</label>
+                    <input type="text" 
+                           id="rule-rule-${index}" 
+                           value="${rule.rule || ''}" 
+                           placeholder="наприклад: ¬f4∧¬f7"
+                           onblur="validateRuleField(${index}, 'rule')">
+                    <div class="error-message" id="error-rule-${index}"></div>
+                </div>
+                <div class="rule-field">
+                    <label>Дія (Функція):</label>
+                    <select id="rule-action-${index}" onchange="updateRule(${index})">
+                        ${availableActions.map(action => 
+                            `<option value="${action}" ${rule.action === action ? 'selected' : ''}>${action}</option>`
+                        ).join('')}
+                    </select>
+                </div>
+            </div>
+            <div class="rule-description">
+                <strong>ЯКЩО</strong> ${rule.condition || '(не вказано)'} <strong>І</strong> ${rule.rule || '(не вказано)'} 
+                <strong>ТОДІ</strong> ${rule.action || '(не вказано)'}
+            </div>
+        `;
+        rulesList.appendChild(ruleItem);
+    });
+}
+
+// Валідувати поле правила
+async function validateRuleField(index, field) {
+    const input = document.getElementById(`rule-${field}-${index}`);
+    const errorDiv = document.getElementById(`error-${field}-${index}`);
+    const value = input.value.trim();
+
+    if (!value) {
+        input.classList.remove('invalid');
+        errorDiv.textContent = '';
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/validate-expression', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ expression: value })
+        });
+
+        const validation = await response.json();
+        
+        if (validation.valid) {
+            input.classList.remove('invalid');
+            errorDiv.textContent = '';
+            updateRule(index);
+        } else {
+            input.classList.add('invalid');
+            errorDiv.textContent = validation.error || 'Помилка валідації';
+        }
+    } catch (error) {
+        console.error('Помилка валідації:', error);
+    }
+}
+
+// Оновити правило
+function updateRule(index) {
+    if (index >= currentRules.length) return;
+
+    const condition = document.getElementById(`rule-condition-${index}`).value.trim();
+    const rule = document.getElementById(`rule-rule-${index}`).value.trim();
+    const action = document.getElementById(`rule-action-${index}`).value;
+
+    currentRules[index] = {
+        no: currentRules[index].no,
+        condition: condition,
+        rule: rule,
+        action: action
+    };
+
+    // Оновити опис
+    const ruleItem = document.querySelectorAll('.rule-item')[index];
+    const description = ruleItem.querySelector('.rule-description');
+    description.innerHTML = `
+        <strong>ЯКЩО</strong> ${condition || '(не вказано)'} <strong>І</strong> ${rule || '(не вказано)'} 
+        <strong>ТОДІ</strong> ${action || '(не вказано)'}
+    `;
+}
+
+// Видалити правило
+function deleteRule(index) {
+    if (confirm('Ви впевнені, що хочете видалити це правило?')) {
+        currentRules.splice(index, 1);
+        // Перенумерувати правила
+        currentRules.forEach((rule, i) => {
+            rule.no = i + 1;
+        });
+        displayRules();
+    }
+}
+
+// Додати нове правило
+function addNewRule() {
+    const newRule = {
+        no: currentRules.length + 1,
+        condition: '',
+        rule: '',
+        action: availableActions[0]
+    };
+    currentRules.push(newRule);
+    displayRules();
+}
+
+// Зберегти правила
+async function saveRules() {
+    // Валідувати всі правила перед збереженням
+    let hasErrors = false;
+    for (let i = 0; i < currentRules.length; i++) {
+        const rule = currentRules[i];
+        if (!rule.condition || !rule.rule || !rule.action) {
+            showMessage(`Правило ${rule.no} має незаповнені поля!`, 'error');
+            hasErrors = true;
+            break;
+        }
+    }
+
+    if (hasErrors) return;
+
+    try {
+        const response = await fetch('/api/rules', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ rules: currentRules })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            currentRules = data.rules;
+            displayRules();
+            showMessage('Правила збережено успішно!', 'success');
+        } else {
+            showMessage(`Помилка: ${data.error}`, 'error');
+        }
+    } catch (error) {
+        console.error('Помилка:', error);
+        showMessage('Помилка при збереженні правил', 'error');
+    }
+}
+
+// Скинути правила до стандартних
+function resetRules() {
+    if (confirm('Ви впевнені, що хочете скинути правила до стандартних?')) {
+        currentRules = [
+            {
+                no: 1,
+                condition: 'f1∧f5',
+                rule: '¬f4∧¬f7',
+                action: 'ВідкритиВентильХолодноїВодиНа'
+            },
+            {
+                no: 2,
+                condition: 'f2∧f6',
+                rule: '¬f3∧¬f7',
+                action: 'ВідкритиВентильГарячоїВодиНа'
+            },
+            {
+                no: 3,
+                condition: 'f1∧f2∧f5',
+                rule: 'f3∧¬f7',
+                action: 'ЗакритиВентильГарячоїВоди'
+            },
+            {
+                no: 4,
+                condition: 'f1∧f2∧f6',
+                rule: 'f4∧¬f7',
+                action: 'ЗакритиВентильХолодноїВоди'
+            }
+        ];
+        displayRules();
+    }
+}
+
+// Перемикач згортання панелі правил
+function toggleRulesPanel() {
+    const rulesPanel = document.querySelector('.rules-panel');
+    const toggleIcon = document.getElementById('toggle-rules-icon');
+    
+    if (rulesPanel.classList.contains('collapsed')) {
+        rulesPanel.classList.remove('collapsed');
+        toggleIcon.textContent = '▼';
+    } else {
+        rulesPanel.classList.add('collapsed');
+        toggleIcon.textContent = '▶';
+    }
+}
+
 // Ініціалізація при завантаженні сторінки
 document.addEventListener('DOMContentLoaded', () => {
     const initialFacts = {
@@ -319,5 +572,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     updateVisualization(initialFacts);
     updateFactsDisplay(initialFacts);
+    
+    // Завантажити стандартні правила
+    resetRules();
 });
 

@@ -89,7 +89,6 @@
                     <button onclick="reset()" class="btn-secondary">Скинути</button>
                 </div>
             </div>
-
             <div class="visualization">
                 <h2>Візуалізація системи</h2>
                 
@@ -124,6 +123,24 @@
                     <div id="facts-display" class="facts-grid"></div>
                 </div>
             </div>
+            <div class="rules-panel">
+                <div class="rules-panel-header">
+                    <h2>База правил продукційної системи</h2>
+                    <button onclick="toggleRulesPanel()" class="btn-toggle-rules" id="toggle-rules-btn" title="Згорнути/Розгорнути">
+                        <span id="toggle-rules-icon">▼</span>
+                    </button>
+                </div>
+                <div class="rules-panel-content" id="rules-panel-content">
+                <div class="rules-controls">
+                    <button onclick="loadRules()" class="btn-primary">Завантажити правила</button>
+                    <button onclick="addNewRule()" class="btn-success">Додати правило</button>
+                    <button onclick="saveRules()" class="btn-primary">Зберегти правила</button>
+                    <button onclick="resetRules()" class="btn-secondary">Скинути до стандартних</button>
+                </div>
+                <div id="rules-list" class="rules-list"></div>
+                </div>
+            </div>
+
         </div>
 
         <div class="execution-log">
