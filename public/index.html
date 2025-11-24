@@ -92,29 +92,39 @@
             <div class="visualization">
                 <h2>Візуалізація системи</h2>
                 
-                <div class="shower-system">
-                    <div class="water-source hot-water">
-                        <div class="valve" id="hot-valve">
-                            <div class="valve-handle"></div>
-                            <div class="valve-label">Гаряча вода</div>
-                            <div class="valve-status" id="hot-status">Закрито</div>
+                <div class="faucet-system">
+                    <div class="faucets-container">
+                        <div class="faucet hot-faucet" id="hot-faucet">
+                            <div class="faucet-body">
+                                <div class="faucet-spout"></div>
+                                <div class="faucet-handle" id="hot-handle">
+                                    <div class="handle-knob"></div>
+                                </div>
+                            </div>
+                            <div class="faucet-label">Гаряча вода</div>
+                            <div class="faucet-status" id="hot-status">Закрито</div>
+                            <div class="water-stream hot-stream" id="hot-stream"></div>
                         </div>
-                        <div class="pipe hot-pipe" id="hot-pipe"></div>
+                        
+                        <div class="faucet cold-faucet" id="cold-faucet">
+                            <div class="faucet-body">
+                                <div class="faucet-spout"></div>
+                                <div class="faucet-handle" id="cold-handle">
+                                    <div class="handle-knob"></div>
+                                </div>
+                            </div>
+                            <div class="faucet-label">Холодна вода</div>
+                            <div class="faucet-status" id="cold-status">Закрито</div>
+                            <div class="water-stream cold-stream" id="cold-stream"></div>
+                        </div>
                     </div>
-
-                    <div class="mixing-point">
-                        <div class="water-flow" id="water-flow">
-                            <div class="temperature-indicator" id="temp-indicator">Холодна</div>
+                    
+                    <div class="glass-container">
+                        <div class="glass" id="glass">
+                            <div class="water-in-glass" id="water-in-glass">
+                                <div class="temperature-indicator" id="temp-indicator">Порожньо</div>
+                            </div>
                         </div>
-                    </div>
-
-                    <div class="water-source cold-water">
-                        <div class="valve" id="cold-valve">
-                            <div class="valve-handle"></div>
-                            <div class="valve-label">Холодна вода</div>
-                            <div class="valve-status" id="cold-status">Закрито</div>
-                        </div>
-                        <div class="pipe cold-pipe" id="cold-pipe"></div>
                     </div>
                 </div>
 

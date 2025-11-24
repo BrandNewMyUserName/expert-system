@@ -88,63 +88,63 @@ function setFactsInUI(facts) {
 
 // Оновити візуалізацію
 function updateVisualization(facts) {
-    // Оновити вентиль гарячої води
-    const hotValve = document.getElementById('hot-valve');
-    const hotPipe = document.getElementById('hot-pipe');
+    // Оновити кран гарячої води
+    const hotHandle = document.getElementById('hot-handle');
+    const hotStream = document.getElementById('hot-stream');
     const hotStatus = document.getElementById('hot-status');
     
     if (facts.f3) {
-        hotValve.className = 'valve fully-open';
+        hotHandle.className = 'faucet-handle fully-open';
         hotStatus.textContent = 'Повністю відкрито';
-        hotPipe.classList.add('active');
+        hotStream.classList.add('active');
     } else if (facts.f1) {
-        hotValve.className = 'valve open';
+        hotHandle.className = 'faucet-handle open';
         hotStatus.textContent = 'Відкрито';
-        hotPipe.classList.add('active');
+        hotStream.classList.add('active');
     } else {
-        hotValve.className = 'valve';
+        hotHandle.className = 'faucet-handle';
         hotStatus.textContent = 'Закрито';
-        hotPipe.classList.remove('active');
+        hotStream.classList.remove('active');
     }
     
-    // Оновити вентиль холодної води
-    const coldValve = document.getElementById('cold-valve');
-    const coldPipe = document.getElementById('cold-pipe');
+    // Оновити кран холодної води
+    const coldHandle = document.getElementById('cold-handle');
+    const coldStream = document.getElementById('cold-stream');
     const coldStatus = document.getElementById('cold-status');
     
     if (facts.f4) {
-        coldValve.className = 'valve fully-open';
+        coldHandle.className = 'faucet-handle fully-open';
         coldStatus.textContent = 'Повністю відкрито';
-        coldPipe.classList.add('active');
+        coldStream.classList.add('active');
     } else if (facts.f2) {
-        coldValve.className = 'valve open';
+        coldHandle.className = 'faucet-handle open';
         coldStatus.textContent = 'Відкрито';
-        coldPipe.classList.add('active');
+        coldStream.classList.add('active');
     } else {
-        coldValve.className = 'valve';
+        coldHandle.className = 'faucet-handle';
         coldStatus.textContent = 'Закрито';
-        coldPipe.classList.remove('active');
+        coldStream.classList.remove('active');
     }
     
-    // Оновити індикатор температури води
-    const waterFlow = document.getElementById('water-flow');
+    // Оновити індикатор температури води в стакані
+    const waterInGlass = document.getElementById('water-in-glass');
     const tempIndicator = document.getElementById('temp-indicator');
     
     if (facts.f7) {
-        waterFlow.className = 'water-flow warm';
+        waterInGlass.className = 'water-in-glass warm';
         tempIndicator.textContent = 'Тепла 🌡️';
     } else if (facts.f5 && facts.f6) {
-        waterFlow.className = 'water-flow warm';
+        waterInGlass.className = 'water-in-glass warm';
         tempIndicator.textContent = 'Змішується...';
     } else if (facts.f5) {
-        waterFlow.className = 'water-flow hot';
+        waterInGlass.className = 'water-in-glass hot';
         tempIndicator.textContent = 'Гаряча 🔥';
     } else if (facts.f6) {
-        waterFlow.className = 'water-flow cold';
+        waterInGlass.className = 'water-in-glass cold';
         tempIndicator.textContent = 'Холодна ❄️';
     } else {
-        waterFlow.className = 'water-flow';
-        tempIndicator.textContent = 'Немає води';
+        waterInGlass.className = 'water-in-glass';
+        tempIndicator.textContent = 'Порожньо';
     }
 }
 
