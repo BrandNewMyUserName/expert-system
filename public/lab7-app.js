@@ -763,17 +763,21 @@ function updateExplanation(result) {
         }
         
         // Описати поточний стан
-        html += '<p><strong>Поточний стан:</strong></p><ul>';
+        html += '<p><strong>Поточний стан системи:</strong></p><ul>';
         html += `<li>Температура води: <strong>${Math.round(currentTemperature)}°C</strong></li>`;
+        html += `<li>Вентиль гарячої води: <strong>${hotValveLevel}/10</strong></li>`;
+        html += `<li>Вентиль холодної води: <strong>${coldValveLevel}/10</strong></li>`;
         
         if (currentTemperature >= minTemp && currentTemperature <= maxTemp) {
             html += `<li style="color: #28a745; font-weight: bold;">✓ Вода досягла комфортної температури (${minTemp}°C - ${maxTemp}°C)!</li>`;
         } else if (currentTemperature < minTemp) {
             const diff = minTemp - currentTemperature;
             html += `<li>Вода ще занадто холодна. Потрібно підвищити температуру на ${diff.toFixed(1)}°C</li>`;
+            html += `<li>Рекомендація: відкрийте вентиль гарячої води або закрийте вентиль холодної води</li>`;
         } else {
             const diff = currentTemperature - maxTemp;
             html += `<li>Вода занадто гаряча. Потрібно знизити температуру на ${diff.toFixed(1)}°C</li>`;
+            html += `<li>Рекомендація: відкрийте вентиль холодної води або закрийте вентиль гарячої води</li>`;
         }
         
         html += '</ul></div>';
